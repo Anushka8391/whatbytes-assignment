@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useHydrated } from "@/lib/useHydrated";
 import { Search, ShoppingCart, User } from "lucide-react";
 
 interface HeaderProps {
@@ -14,11 +15,7 @@ export default function Header({
   onSearchChange,
   cartCount,
 }: HeaderProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useHydrated();
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/90 backdrop-blur">
@@ -52,7 +49,7 @@ export default function Header({
         </div>
 
         <div className="flex items-center gap-4">
-          <button className="relative flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
+          <Link href="/cart" className="relative flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50">
             <ShoppingCart size={18} />
             <span>Cart</span>
             {mounted && cartCount > 0 ? (
@@ -60,7 +57,7 @@ export default function Header({
                 {cartCount}
               </span>
             ) : null}
-          </button>
+          </Link>
 
           <div className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-700 shadow-sm">
             <User size={18} />

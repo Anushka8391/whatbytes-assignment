@@ -18,7 +18,7 @@ A responsive e-commerce marketplace built with Next.js, TypeScript, Tailwind CSS
 
 ## Tech Stack
 
-- Next.js 15
+- Next.js 16 (App Router), React 19
 - TypeScript
 - Tailwind CSS
 - Zustand
@@ -29,6 +29,20 @@ A responsive e-commerce marketplace built with Next.js, TypeScript, Tailwind CSS
 npm install
 npm run dev
 ```
+
+## Checks
+
+```bash
+npm test
+npm run lint
+npm run build
+```
+
+## Scope
+
+A frontend take-home assignment. Products are a fixed list in `data/products.ts`;
+there is no backend, sign-in or checkout, and the footer contact details are
+placeholders.
 
 ## Live Demo
 

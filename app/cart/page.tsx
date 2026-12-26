@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
+import { useHydrated } from "@/lib/useHydrated";
 
 export default function CartPage() {
-	const items = useCartStore((state) => state.items);
+	const storedItems = useCartStore((state) => state.items);
+	// The server has no localStorage, so the first render must show an empty cart.
+	const items = useHydrated() ? storedItems : [];
 	const removeFromCart = useCartStore((state) => state.removeFromCart);
 	const updateQuantity = useCartStore((state) => state.updateQuantity);
 	const clearCart = useCartStore((state) => state.clearCart);

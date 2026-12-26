@@ -5,17 +5,11 @@ import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
 import ProductCard from "@/components/ProductCard";
 import { products } from "@/data/products";
+import { filterProducts, getPriceLimit } from "@/lib/filters";
 import { useCartStore } from "@/store/cartStore";
 
 function normalizeCategory(category: string) {
   return category.toLowerCase();
-}
-
-function getPriceLimit(priceRange: string) {
-  const [, maxPrice] = priceRange.split("-");
-  const parsedPrice = Number(maxPrice);
-
-  return Number.isNaN(parsedPrice) ? 1000 : parsedPrice;
 }
 
 export default function Home() {
@@ -29,9 +23,11 @@ export default function Home() {
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
     const category = (searchParams.get("category") ?? "all").toLowerCase();
-    const price = searchParams.get("price") ?? "0-1000";
+    const price = `0-${getPriceLimit(searchParams.get("price") ?? "")}`;
     const search = searchParams.get("search") ?? "";
 
+    // Read once after mount: the page is prerendered without the query string.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedCategory(category);
     setSelectedPrice(price);
     setSearchValue(search);
@@ -56,20 +52,15 @@ export default function Home() {
     ];
   }, []);
 
-  const filteredProducts = useMemo(() => {
-    const priceLimit = getPriceLimit(selectedPrice);
-    const searchTerm = searchValue.trim().toLowerCase();
-
-    return products.filter((product) => {
-      const matchesSearch = product.title.toLowerCase().includes(searchTerm);
-      const matchesCategory =
-        selectedCategory === "all" ||
-        normalizeCategory(product.category) === selectedCategory;
-      const matchesPrice = product.price >= 0 && product.price <= priceLimit;
-
-      return matchesSearch && matchesCategory && matchesPrice;
-    });
-  }, [searchValue, selectedCategory, selectedPrice]);
+  const filteredProducts = useMemo(
+    () =>
+      filterProducts(products, {
+        search: searchValue,
+        category: selectedCategory,
+        price: selectedPrice,
+      }),
+    [searchValue, selectedCategory, selectedPrice],
+  );
 
   const syncQueryParams = (nextParams: {
     category?: string;
